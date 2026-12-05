@@ -345,6 +345,38 @@
         line-height: 1.45;
       }
 
+      /* Tombol Musik Melayang */
+      .music-btn {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background-color: var(--primary);
+        color: var(--white);
+        border: 2px solid var(--white);
+        box-shadow: 0 4px 12px rgba(91, 155, 213, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        cursor: pointer;
+        z-index: 998;
+        animation: spin 6s linear infinite;
+      }
+
+      .music-btn.paused {
+        animation-play-state: paused;
+        opacity: 0.75;
+      }
+
+      @keyframes spin {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
       footer {
         padding: 1.75rem 1.25rem;
         text-align: center;
@@ -356,6 +388,12 @@
   </head>
   <body>
     <div class="container">
+      <!-- PEMUTAR MUSIK -->
+      <audio id="bg-music" loop preload="auto">
+        <source src="assets/music.mp3" type="audio/mpeg" />
+      </audio>
+      <button id="music-toggle" class="music-btn" onclick="toggleMusic()" title="Putar/Jeda Musik">🎵</button>
+
       <!-- COVER UNDANGAN -->
       <div id="cover">
         <span class="badge">Walimatul Khitan</span>
@@ -382,7 +420,7 @@
         <h1 class="cover-name" style="margin-bottom: 0.4rem">Azril Ilham Rizky Arkana</h1>
         <p style="font-size: 0.86rem; color: var(--text-muted)">
           Putra dari pasangan<br />
-          <strong style="color: var(--text-dark)">Bapak. Wendy Kusnadi & Ibu. Rani Anggraeni</strong>
+          <strong style="color: var(--text-dark)">Bapak Wendy Kusnadi & Ibu Rani Anggraeni</strong>
         </p>
 
         <!-- COUNTDOWN -->
@@ -426,8 +464,8 @@
 
         <div class="card">
           <img id="qris-image" src="assets/img/qris_azril.jpeg" alt="QRIS Tanda Kasih" class="qris-img" onerror="this.src = 'https://placehold.co/300x300/EBF5FB/3A7BB8?text=Gambar+QRIS'" />
-          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.85rem">A.n. Azril Ilham Rizky Arkana</p>
-          <a href="assets/img/qris_azril.jpeg" download="QRIS-Khitanan-Azril.jpg" class="btn btn-outline"> Simpan Gambar QRIS </a>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.85rem">A.n. Wendy Kusnadi / Rani Anggraeni</p>
+          <a href="assets/img/qris_azril.jpeg" download="QRIS-Khitanan-Azril.jpeg" class="btn btn-outline"> Simpan Gambar QRIS </a>
         </div>
       </section>
 
@@ -481,9 +519,26 @@
         document.getElementById("sender-name").value = guest;
       }
 
-      // 2. Buka Cover Undangan
+      // 2. Buka Cover Undangan & Putar Musik Otomatis
+      const bgMusic = document.getElementById("bg-music");
+      const musicBtn = document.getElementById("music-toggle");
+
       function openInvitation() {
         document.getElementById("cover").classList.add("hidden");
+        musicBtn.style.display = "flex";
+        bgMusic.play().catch(() => {
+          musicBtn.classList.add("paused");
+        });
+      }
+
+      function toggleMusic() {
+        if (bgMusic.paused) {
+          bgMusic.play();
+          musicBtn.classList.remove("paused");
+        } else {
+          bgMusic.pause();
+          musicBtn.classList.add("paused");
+        }
       }
 
       // 3. Hitung Mundur ke 20 Desember 2026 pukul 09:00 WIB
@@ -582,7 +637,6 @@
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify({ name, status, message }),
             });
-            // Tunggu sebentar agar Google Sheets selesai menyimpan, lalu muat ulang daftar ucapan
             setTimeout(async () => {
               await loadWishes();
               document.getElementById("wish-message").value = "";
